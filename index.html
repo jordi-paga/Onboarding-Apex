@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX All In One™ — Onboarding del Cliente</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070707;--s1:#0f0f0f;--s2:#151515;--s3:#1c1c1c;
+  --b:#2a2a2a;--b2:#383838;--b3:#484848;
+  --or:#E86B30;--orl:#FF7D42;--ord:rgba(232,107,48,0.1);--orb:rgba(232,107,48,0.25);
+  --wh:#F4F1EE;--g1:#B0ADA9;--g2:#787370;--g3:#4A4745;
+  --green:#3DBE72;--greend:rgba(61,190,114,0.1);--greenb:rgba(61,190,114,0.25);
+  --amber:#D4A94A;--amberd:rgba(212,169,74,0.1);
+  --r1:20px;--r2:12px;--r3:8px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--g1);font-family:'DM Sans',sans-serif;font-weight:400;overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;z-index:0}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:rgba(7,7,7,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--b)}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:.1em;color:var(--wh)}
+.nav-logo em{color:var(--or);font-style:normal}
+.nav-step-indicator{display:flex;align-items:center;gap:6px}
+.nsi{width:6px;height:6px;border-radius:50%;background:var(--b2);transition:all .3s}
+.nsi.done{background:var(--green)}
+.nsi.active{background:var(--or);width:20px;border-radius:3px}
+@media(max-width:540px){nav{padding:14px 18px}}
+
+/* ── PROGRESS ── */
+.progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--or);transition:width .4s ease;z-index:200}
+
+/* ── MAIN ── */
+main{position:relative;z-index:1;padding-top:80px;min-height:100vh}
+
+/* ── HERO INTRO ── */
+.intro{min-height:calc(100vh - 80px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:60px 32px}
+.intro-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);width:700px;height:500px;background:radial-gradient(ellipse,rgba(232,107,48,0.07) 0%,transparent 65%);pointer-events:none}
+.intro-tag{display:inline-flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--b);border-radius:999px;padding:6px 18px;margin-bottom:36px}
+.tag-dot{width:5px;height:5px;background:var(--green);border-radius:50%;animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.intro-tag span{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--g1)}
+.intro-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,10vw,7rem);letter-spacing:.04em;line-height:.9;color:var(--wh);margin-bottom:16px}
+.intro-h em{color:var(--or);font-style:normal}
+.intro-sub{font-size:.92rem;color:var(--g1);max-width:500px;line-height:1.75;font-weight:300;margin-bottom:48px}
+.intro-sub strong{color:var(--wh)}
+
+/* Time estimate strip */
+.time-strip{display:flex;gap:0;background:var(--s1);border:1px solid var(--b);border-radius:var(--r2);overflow:hidden;margin-bottom:40px}
+.ts-item{padding:14px 24px;text-align:center;border-right:1px solid var(--b)}
+.ts-item:last-child{border-right:none}
+.ts-v{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.04em;color:var(--or);line-height:1;margin-bottom:3px}
+.ts-l{font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g3)}
+
+.start-btn{display:inline-flex;align-items:center;gap:10px;background:var(--or);color:#fff;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;padding:16px 36px;border-radius:999px;border:none;cursor:pointer;transition:background .2s,transform .15s;letter-spacing:.02em}
+.start-btn:hover{background:var(--orl);transform:scale(1.02)}
+.start-btn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── FORM CONTAINER ── */
+.form-container{display:none;max-width:760px;margin:0 auto;padding:40px 32px 120px}
+@media(max-width:540px){.form-container{padding:28px 18px 100px}}
+
+/* STEP */
+.step{display:none;animation:stepIn .35s ease}
+.step.active{display:block}
+@keyframes stepIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Step header */
+.step-header{margin-bottom:32px}
+.step-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.step-num{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--or);letter-spacing:.06em}
+.step-cat{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--g2);padding:3px 10px;background:var(--s2);border:1px solid var(--b);border-radius:999px}
+.step-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:.04em;color:var(--wh);line-height:.95;margin-bottom:10px}
+.step-title em{color:var(--or);font-style:normal}
+.step-desc{font-size:.82rem;color:var(--g2);line-height:1.7;max-width:580px}
+
+/* FIELDS */
+.fields{display:flex;flex-direction:column;gap:20px;margin-bottom:36px}
+
+.field-group{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:580px){.field-group{grid-template-columns:1fr}}
+.field-group.g3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:700px){.field-group.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.field-group.g3{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.f-label{font-size:.72rem;font-weight:600;color:var(--g1);letter-spacing:.02em}
+.f-label span{color:var(--or)}
+.f-hint{font-size:.65rem;color:var(--g3);margin-top:2px;line-height:1.4}
+
+input[type="text"],input[type="email"],input[type="tel"],input[type="url"],input[type="number"],select,textarea{
+  width:100%;background:var(--s1);border:1px solid var(--b2);border-radius:var(--r3);
+  padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:.82rem;
+  color:var(--wh);outline:none;transition:border-color .15s,background .15s;
+  -webkit-appearance:none;
+}
+input[type="text"]::placeholder,input[type="email"]::placeholder,input[type="tel"]::placeholder,input[type="url"]::placeholder,input[type="number"]::placeholder,textarea::placeholder{color:var(--g3)}
+input:focus,select:focus,textarea:focus{border-color:var(--or);background:var(--s2)}
+select{cursor:pointer}
+select option{background:var(--s2);color:var(--wh)}
+textarea{resize:vertical;min-height:100px;line-height:1.6}
+
+/* Radio / Check groups */
+.radio-group,.check-group{display:flex;flex-direction:column;gap:8px}
+.radio-group.inline,.check-group.inline{flex-direction:row;flex-wrap:wrap;gap:8px}
+.radio-opt,.check-opt{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--b2);border-radius:var(--r3);padding:10px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.radio-opt:hover,.check-opt:hover{border-color:var(--b3);background:var(--s2)}
+.radio-opt.selected,.check-opt.selected{border-color:var(--orb);background:var(--ord)}
+.radio-opt input,.check-opt input{display:none}
+.ro-circle{width:16px;height:16px;border-radius:50%;border:2px solid var(--b3);flex-shrink:0;transition:all .15s;position:relative}
+.radio-opt.selected .ro-circle{border-color:var(--or)}
+.radio-opt.selected .ro-circle::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;background:var(--or);border-radius:50%}
+.co-square{width:16px;height:16px;border-radius:4px;border:2px solid var(--b3);flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.check-opt.selected .co-square{border-color:var(--or);background:var(--or)}
+.co-check{width:8px;height:8px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+.check-opt.selected .co-check{opacity:1}
+.ro-label,.co-label{font-size:.78rem;color:var(--g1)}
+.radio-opt.selected .ro-label,.check-opt.selected .co-label{color:var(--wh)}
+
+/* Tag input */
+.tag-input-wrap{display:flex;flex-wrap:wrap;gap:6px;background:var(--s1);border:1px solid var(--b2);border-radius:var(--r3);padding:8px 10px;min-height:48px;cursor:text;transition:border-color .15s}
+.tag-input-wrap:focus-within{border-color:var(--or)}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--ord);border:1px solid var(--orb);color:var(--or);border-radius:5px;padding:3px 9px;font-size:.72rem;font-weight:500}
+.tag-del{cursor:pointer;color:var(--or);font-size:.8rem;line-height:1}
+.tag-input{background:transparent;border:none;outline:none;color:var(--wh);font-family:'DM Sans',sans-serif;font-size:.82rem;min-width:120px;flex:1}
+
+/* Scale rating */
+.scale-wrap{display:flex;align-items:center;gap:6px}
+.scale-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.scale-num{width:36px;height:36px;border-radius:var(--r3);background:var(--s2);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--g2);transition:all .2s;font-weight:500}
+.scale-item.sel .scale-num{background:var(--ord);border-color:var(--orb);color:var(--or)}
+.scale-lbl{font-size:.56rem;color:var(--g3);text-align:center;line-height:1.3}
+.scale-ends{display:flex;justify-content:space-between;margin-top:4px;font-size:.62rem;color:var(--g3)}
+
+/* Separator */
+.sep{height:1px;background:var(--b);margin:8px 0}
+.sep-label{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--g3);text-align:center;margin:12px 0;position:relative}
+.sep-label::before,.sep-label::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--b)}
+.sep-label::before{left:0}.sep-label::after{right:0}
+
+/* Alert box */
+.alert{border-radius:var(--r3);padding:14px 18px;font-size:.78rem;line-height:1.65;margin-bottom:8px}
+.alert-orange{background:var(--ord);border:1px solid var(--orb);color:var(--or)}
+.alert-green{background:var(--greend);border:1px solid var(--greenb);color:var(--green)}
+.alert strong{font-weight:600}
+
+/* NAV BUTTONS */
+.step-nav{display:flex;align-items:center;justify-content:space-between;padding-top:4px;gap:12px}
+.btn-back{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--b2);color:var(--g1);font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;padding:11px 22px;border-radius:999px;cursor:pointer;transition:all .2s}
+.btn-back:hover{border-color:var(--b3);color:var(--wh)}
+.btn-back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.btn-next{display:flex;align-items:center;gap:8px;background:var(--or);color:#fff;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;padding:12px 28px;border-radius:999px;border:none;cursor:pointer;transition:all .2s;letter-spacing:.02em}
+.btn-next:hover{background:var(--orl)}
+.btn-next svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.btn-next.final{background:var(--green)}
+.btn-next.final:hover{background:#32a860}
+
+/* ── REVIEW ── */
+.review-grid{display:flex;flex-direction:column;gap:2px;margin-bottom:32px}
+.rv-section{background:var(--s1);border:1px solid var(--b);border-radius:var(--r2);overflow:hidden}
+.rv-head{padding:14px 20px;background:var(--s2);border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between}
+.rv-head-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.06em;color:var(--wh)}
+.rv-edit{font-size:.65rem;color:var(--or);cursor:pointer;letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px}
+.rv-rows{padding:4px 0}
+.rv-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:10px 20px;border-bottom:1px solid var(--b)}
+.rv-row:last-child{border-bottom:none}
+.rv-k{font-size:.72rem;color:var(--g2);flex-shrink:0;max-width:200px}
+.rv-v{font-size:.78rem;color:var(--wh);text-align:right;font-weight:500}
+
+/* ── SUCCESS ── */
+.success{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 32px;min-height:calc(100vh - 80px)}
+.success.active{display:flex}
+.s-ico{width:72px;height:72px;background:var(--greend);border:1px solid var(--greenb);border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:28px}
+.s-ico svg{width:32px;height:32px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.s-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,7vw,5rem);letter-spacing:.04em;line-height:.9;color:var(--wh);margin-bottom:16px}
+.s-title em{color:var(--green);font-style:normal}
+.s-text{font-size:.88rem;color:var(--g1);max-width:440px;line-height:1.75;font-weight:300;margin-bottom:40px}
+.s-text strong{color:var(--wh)}
+.s-steps{display:flex;flex-direction:column;gap:8px;max-width:420px;width:100%}
+.s-step{display:flex;align-items:flex-start;gap:14px;background:var(--s1);border:1px solid var(--b);border-radius:var(--r3);padding:14px 18px;text-align:left}
+.ss-num{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--or);flex-shrink:0;margin-top:2px}
+.ss-text{font-size:.78rem;color:var(--g1);line-height:1.55}
+.ss-text strong{color:var(--wh)}
+
+@media(max-width:540px){.intro-h{font-size:clamp(2.8rem,14vw,5rem)}.time-strip{flex-direction:column}.ts-item{border-right:none;border-bottom:1px solid var(--b)}.ts-item:last-child{border-bottom:none}}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">APEX<em>™</em></div>
+  <div class="nav-step-indicator" id="stepIndicator"></div>
+</nav>
+
+<main>
+  <!-- INTRO -->
+  <div class="intro" id="introScreen">
+    <div class="intro-glow"></div>
+    <div class="intro-tag"><div class="tag-dot"></div><span>Onboarding oficial · APEX All In One™</span></div>
+    <div class="intro-h">BIENVENIDO<br>AL SISTEMA.<br><em>EMPECEMOS.</em></div>
+    <p class="intro-sub">Completa este proceso una sola vez. Con esta información construimos toda la infraestructura de tu negocio — personalizada, sin preguntas repetidas, sin fricciones.</p>
+    <div class="time-strip">
+      <div class="ts-item"><div class="ts-v">7</div><div class="ts-l">Bloques</div></div>
+      <div class="ts-item"><div class="ts-v">~20</div><div class="ts-l">Minutos</div></div>
+      <div class="ts-item"><div class="ts-v">1</div><div class="ts-l">Vez en total</div></div>
+      <div class="ts-item"><div class="ts-v">7D</div><div class="ts-l">Sistema activo</div></div>
+    </div>
+    <button class="start-btn" onclick="startForm()">
+      Comenzar el onboarding
+      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-container" id="formContainer">
+
+    <!-- ═══ PASO 1: DATOS DEL NEGOCIO ═══ -->
+    <div class="step" id="step1">
+      <div class="step-header">
+        <div class="step-eyebrow"><span class="step-num">01 / 07</span><span class="step-cat">Identidad del negocio</span></div>
+        <div class="step-title">Tu negocio,<br><em>en datos.</em></div>
+        <p class="step-desc">Información base que usamos en todos los sistemas — CRM, automatizaciones, plantillas, comunicaciones y branding.</p>
+      </div>
+      <div class="fields">
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Nombre del propietario / CEO <span>*</span></div>
+            <input type="text" id="f_owner" placeholder="Nombre completo">
+          </div>
+          <div class="field">
+            <div class="f-label">Nombre del negocio <span>*</span></div>
+            <input type="text" id="f_business" placeholder="Nombre comercial o marca">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Email corporativo <span>*</span></div>
+            <div class="f-hint">El email desde el que se envían las comunicaciones automáticas</div>
+            <input type="email" id="f_email" placeholder="tu@empresa.com">
+          </div>
+          <div class="field">
+            <div class="f-label">Email de notificaciones</div>
+            <div class="f-hint">Donde recibirás alertas del sistema (puede ser el mismo)</div>
+            <input type="email" id="f_notif_email" placeholder="notificaciones@empresa.com">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Teléfono principal <span>*</span></div>
+            <div class="f-hint">Incluye prefijo internacional (+34...)</div>
+            <input type="tel" id="f_phone" placeholder="+34 600 000 000">
+          </div>
+          <div class="field">
+            <div class="f-label">Teléfono de redirección del agente IA</div>
+            <div class="f-hint">Número al que el agente de voz transfiere si el lead quiere hablar con una persona</div>
+            <input type="tel" id="f_redirect" placeholder="+34 600 000 000">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Sitio web</div>
+            <input type="url" id="f_web" placeholder="https://tunegocio.com">
+          </div>
+          <div class="field">
+            <div class="f-label">Subdominio para la carta de ventas</div>
+            <div class="f-hint">ej: aplica.tunegocio.com — necesitas CNAME apuntando a sites.ludicrous.cloud</div>
+            <input type="text" id="f_subdomain" placeholder="aplica.tunegocio.com">
+          </div>
+        </div>
+        <div class="field-group g3">
+          <div class="field">
+            <div class="f-label">País</div>
+            <select id="f_country">
+              <option value="">Seleccionar</option>
+              <option selected>España</option>
+              <option>México</option>
+              <option>Argentina</option>
+              <option>Colombia</option>
+              <option>Chile</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="f-label">Ciudad</div>
+            <input type="text" id="f_city" placeholder="Ciudad">
+          </div>
+          <div class="field">
+            <div class="f-label">Código postal</div>
+            <input type="text" id="f_zip" placeholder="28000">
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">Zona horaria <span>*</span></div>
+          <select id="f_tz">
+            <option value="">Seleccionar</option>
+            <option selected>Madrid (CET/CEST — GMT+1/+2)</option>
+            <option>Ciudad de México (CST/CDT — GMT-6/-5)</option>
+            <option>Buenos Aires (ART — GMT-3)</option>
+            <option>Bogotá (COT — GMT-5)</option>
+            <option>Santiago (CLT/CLST)</option>
+            <option>Otra</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Nombre de la cita / sesión <span>*</span></div>
+            <div class="f-hint">Cómo se llama en tus comunicaciones (ej: "Sesión Estratégica", "Llamada de Diagnóstico")</div>
+            <input type="text" id="f_apptname" placeholder="Sesión Estratégica Gratuita">
+          </div>
+          <div class="field">
+            <div class="f-label">Disponibilidad de agenda <span>*</span></div>
+            <div class="f-hint">Días y horario en que aceptas citas (ej: "Lun-Vie 9:00-18:00 Madrid")</div>
+            <input type="text" id="f_availability" placeholder="Lun-Vie 9:00–18:00 Madrid">
+          </div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <div></div>
+        <button class="btn-next" onclick="nextStep(1)">Siguiente bloque <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ PASO 2: OFERTA ═══ -->
+    <div class="step" id="step2">
+      <div class="step-header">
+        <div class="step-eyebrow"><span class="step-num">02 / 07</span><span class="step-cat">Oferta y producto</span></div>
+        <div class="step-title">Tu oferta.<br><em>En detalle.</em></div>
+        <p class="step-desc">Cuanto más específico seas aquí, más preciso será el copy de la carta de ventas, los anuncios y las automatizaciones de nurturing.</p>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <div class="f-label">Nombre de tu oferta principal <span>*</span></div>
+          <input type="text" id="f_offer" placeholder="ej: Programa de Escala Comercial 90 días">
+        </div>
+        <div class="field">
+          <div class="f-label">Describe tu oferta principal <span>*</span></div>
+          <div class="f-hint">Qué es exactamente lo que vendes, cómo funciona, qué transformación produce</div>
+          <textarea id="f_offer_desc" placeholder="Mi programa consiste en... Lo que el cliente obtiene es... El proceso dura... El resultado principal es..."></textarea>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Precio de la oferta <span>*</span></div>
+            <input type="text" id="f_price" placeholder="ej: 5.000€ / 3 pagos de 1.800€">
+          </div>
+          <div class="field">
+            <div class="f-label">Duración o formato del programa</div>
+            <input type="text" id="f_duration" placeholder="ej: 90 días, 6 meses, 12 sesiones...">
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Qué métodos de pago aceptas?</div>
+          <div class="check-group inline">
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Tarjeta</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Transferencia</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Financiación</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Paypal/Stripe</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Criptomonedas</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Tienes más productos/servicios? Descríbelos brevemente</div>
+          <textarea id="f_other_offers" placeholder="Producto 2: ... Precio: ...\nProducto 3: ... Precio: ..." style="min-height:80px"></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Por qué tu oferta es superior a la competencia?</div>
+          <div class="f-hint">Tus diferenciadores reales — lo que nadie más tiene o hace igual que tú</div>
+          <textarea id="f_diff" placeholder="A diferencia de otras propuestas, nosotros..."></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">Tus 5 principales competidores</div>
+          <div class="f-hint">Nombre + @Instagram si tienen — esto nos ayuda a ajustar el posicionamiento del copy</div>
+          <textarea id="f_competitors" placeholder="1. Competidor A (@username) — ¿por qué los eligen sobre ti?\n2. Competidor B (@username)..." style="min-height:90px"></textarea>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep(2)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Atrás</button>
+        <button class="btn-next" onclick="nextStep(2)">Siguiente <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ PASO 3: CLIENTE IDEAL ═══ -->
+    <div class="step" id="step3">
+      <div class="step-header">
+        <div class="step-eyebrow"><span class="step-num">03 / 07</span><span class="step-cat">Avatar y cliente ideal</span></div>
+        <div class="step-title">A quién le<br><em>vendes.</em></div>
+        <p class="step-desc">Esta sección alimenta el copy de los anuncios, la carta de ventas, el guion del agente de voz y las secuencias de nurturing. Cuanto más específico, mejor convierte.</p>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <div class="f-label">Describe a tu cliente ideal <span>*</span></div>
+          <div class="f-hint">Edad, género, profesión, nivel de ingresos, situación actual</div>
+          <textarea id="f_avatar" placeholder="Mi cliente ideal tiene entre 35-50 años, es fundador o CEO de una agencia/consultora, factura entre 30K y 100K€/mes, tiene equipo pero opera con mucho caos..."></textarea>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">¿Dónde está actualmente? (situación antes)</div>
+            <div class="f-hint">El punto de dolor desde el que llega a ti</div>
+            <textarea id="f_before" placeholder="Antes de trabajar conmigo, el cliente... siente... tiene el problema de..." style="min-height:90px"></textarea>
+          </div>
+          <div class="field">
+            <div class="f-label">¿Dónde quiere estar? (transformación deseada)</div>
+            <div class="f-hint">El resultado soñado que le prometes</div>
+            <textarea id="f_after" placeholder="Después de trabajar conmigo, el cliente... logra... su vida/negocio..." style="min-height:90px"></textarea>
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">Los 3 dolores más profundos de tu cliente <span>*</span></div>
+          <div class="f-hint">No lo que dicen — lo que realmente sienten. Lo que les quita el sueño.</div>
+          <textarea id="f_pains" placeholder="1. Dolor: están generando leads pero pierden el 70% por falta de seguimiento\n2. Dolor: dependen 100% del fundador para cerrar — no pueden desconectarse\n3. Dolor: tienen 5 herramientas distintas y ninguna se habla entre sí"></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">Los 3 deseos más profundos de tu cliente <span>*</span></div>
+          <div class="f-hint">Lo que quieren lograr, sentir o tener</div>
+          <textarea id="f_desires" placeholder="1. Deseo: un sistema que funcione sin ellos para poder escalar sin caos\n2. Deseo: previsibilidad — saber cuánto van a facturar el mes que viene\n3. Deseo: tiempo libre — dejar de ser el cuello de botella de su propio negocio"></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">Principales objeciones que ponen para NO comprar</div>
+          <div class="f-hint">Las excusas reales que escuchas en las llamadas de ventas</div>
+          <textarea id="f_objections" placeholder="1. 'No tengo tiempo de implementarlo'\n2. 'Ya probé algo parecido y no funcionó'\n3. 'El precio es muy alto'\n4. ..." style="min-height:80px"></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Por qué finalmente te eligen a ti y NO a la competencia?</div>
+          <textarea id="f_why_you" placeholder="Los clientes me eligen porque..."></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">Segmentos o nichos específicos del cliente</div>
+          <div class="f-hint">Si tienes varios tipos de cliente, descríbelos</div>
+          <div class="check-group inline">
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Agencias</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Coaches</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Consultores</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Infoproductores</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Empresas de servicios</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Ecommerce</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Otro</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep(3)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Atrás</button>
+        <button class="btn-next" onclick="nextStep(3)">Siguiente <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ PASO 4: SITUACIÓN COMERCIAL ACTUAL ═══ -->
+    <div class="step" id="step4">
+      <div class="step-header">
+        <div class="step-eyebrow"><span class="step-num">04 / 07</span><span class="step-cat">Métricas y operaciones</span></div>
+        <div class="step-title">Dónde estás<br><em>ahora.</em></div>
+        <p class="step-desc">Datos reales del negocio. Cuanto más honestos sean, más rápido identificamos qué palancas activar primero.</p>
+      </div>
+      <div class="fields">
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Facturación mensual actual (aproximada) <span>*</span></div>
+            <select id="f_revenue">
+              <option value="">Seleccionar rango</option>
+              <option>Menos de 5.000€/mes</option>
+              <option>5.000–10.000€/mes</option>
+              <option>10.000–30.000€/mes</option>
+              <option>30.000–100.000€/mes</option>
+              <option>100.000–300.000€/mes</option>
+              <option>Más de 300.000€/mes</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="f-label">Objetivo de facturación en 6 meses</div>
+            <input type="text" id="f_goal" placeholder="ej: 100.000€/mes">
+          </div>
+        </div>
+        <div class="sep-label">Embudo actual</div>
+        <div class="field-group g3">
+          <div class="field">
+            <div class="f-label">Leads/mes actuales</div>
+            <input type="number" id="f_leads" placeholder="ej: 200">
+          </div>
+          <div class="field">
+            <div class="f-label">Llamadas agendadas/mes</div>
+            <input type="number" id="f_calls" placeholder="ej: 40">
+          </div>
+          <div class="field">
+            <div class="f-label">Show-up rate actual (%)</div>
+            <input type="number" id="f_showup" placeholder="ej: 65">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Tasa de cierre actual (%)</div>
+            <input type="number" id="f_close" placeholder="ej: 25">
+          </div>
+          <div class="field">
+            <div class="f-label">Ticket medio de venta (€)</div>
+            <input type="number" id="f_ticket" placeholder="ej: 5000">
+          </div>
+        </div>
+        <div class="sep-label">Equipo comercial</div>
+        <div class="field">
+          <div class="f-label">¿Tienes equipo de ventas? <span>*</span></div>
+          <div class="radio-group inline">
+            <label class="radio-opt" onclick="selectRadio(this,'team_no')"><input type="radio" name="team"><div class="ro-circle"></div><span class="ro-label">Solo yo (fundador cierra)</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'team_part')"><input type="radio" name="team"><div class="ro-circle"></div><span class="ro-label">Sí, 1–2 personas</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'team_full')"><input type="radio" name="team"><div class="ro-circle"></div><span class="ro-label">Sí, 3+ personas (setters + closers)</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">Describe tu equipo comercial actual</div>
+          <div class="f-hint">Roles, número de personas, métricas individuales si las tienes</div>
+          <textarea id="f_team_desc" placeholder="Tenemos 1 setter y 2 closers. El setter agenda unas 30 llamadas/mes. Los closers cierran al 25-30%..." style="min-height:80px"></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">Herramientas que usas actualmente</div>
+          <div class="check-group inline">
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">GoHighLevel</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">HubSpot</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">WhatsApp manual</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Calendly</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Zapier/Make</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Salesforce</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Google Sheets</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Notion</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Cuál es el mayor problema operativo que tienes HOY? <span>*</span></div>
+          <div class="f-hint">En una o dos frases, sin filtrar — esto es lo primero que trabajamos</div>
+          <textarea id="f_problem" placeholder="El mayor problema es que..." style="min-height:70px"></textarea>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep(4)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Atrás</button>
+        <button class="btn-next" onclick="nextStep(4)">Siguiente <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ PASO 5: CAPTACIÓN Y CANALES ═══ -->
+    <div class="step" id="step5">
+      <div class="step-header">
+        <div class="step-eyebrow"><span class="step-num">05 / 07</span><span class="step-cat">Captación y presencia</span></div>
+        <div class="step-title">Cómo consigues<br><em>clientes.</em></div>
+        <p class="step-desc">Canales activos, inversión publicitaria y presencia en redes. Esto define la arquitectura del funnel de captación.</p>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <div class="f-label">¿Cómo captas clientes actualmente? <span>*</span></div>
+          <div class="check-group inline">
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Meta Ads (Facebook/Instagram)</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Google Ads</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Contenido orgánico</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Outreach frío</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Referidos</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Email marketing</span></label>
+            <label class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><div class="co-square"><svg class="co-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="co-label">Eventos/webinars</span></label>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Inversión mensual en publicidad (si aplica)</div>
+            <input type="text" id="f_adspend" placeholder="ej: 2.000€/mes en Meta Ads">
+          </div>
+          <div class="field">
+            <div class="f-label">CPL actual (coste por lead) si lo conoces</div>
+            <input type="text" id="f_cpl" placeholder="ej: 8€ por lead">
+          </div>
+        </div>
+        <div class="sep-label">Presencia en redes sociales</div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Instagram</div>
+            <input type="text" id="f_ig" placeholder="@tunegocio — X seguidores">
+          </div>
+          <div class="field">
+            <div class="f-label">Facebook (página)</div>
+            <input type="text" id="f_fb" placeholder="Nombre de la página — X seguidores">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">LinkedIn</div>
+            <input type="text" id="f_li" placeholder="URL o nombre — X conexiones">
+          </div>
+          <div class="field">
+            <div class="f-label">YouTube / TikTok / X</div>
+            <input type="text" id="f_other_social" placeholder="Canal + seguidores">
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Tienes base de datos de leads o clientes existente?</div>
+          <div class="radio-group inline">
+            <label class="radio-opt" onclick="selectRadio(this,'db_no')"><input type="radio" name="database"><div class="ro-circle"></div><span class="ro-label">No</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'db_small')"><input type="radio" name="database"><div class="ro-circle"></div><span class="ro-label">Sí, menos de 500</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'db_med')"><input type="radio" name="database"><div class="ro-circle"></div><span class="ro-label">Sí, 500–5.000</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'db_big')"><input type="radio" name="database"><div class="ro-circle"></div><span class="ro-label">Sí, más de 5.000</span></label>
+          </div>
+        </div>
+        <div class="alert alert-orange">
+          <strong>Acceso Meta Ads:</strong> Necesitarás darnos acceso de administrador a tu Business Manager de Facebook. Recibirás un PDF con los pasos exactos tras completar este onboarding.
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep(5)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Atrás</button>
+        <button class="btn-next" onclick="nextStep(5)">Siguiente <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ PASO 6: ACCESOS TÉCNICOS ═══ -->
+    <div class="step" id="step6">
+      <div class="step-header">
+        <div class="step-eyebrow"><span class="step-num">06 / 07</span><span class="step-cat">Configuración técnica</span></div>
+        <div class="step-title">Los accesos<br><em>que necesitamos.</em></div>
+        <p class="step-desc">Esta información va directamente a Alex para configurar la infraestructura técnica. Sé tan preciso como puedas — si no tienes algún dato, déjalo en blanco y lo resolvemos en la llamada de kick-off.</p>
+      </div>
+      <div class="fields">
+        <div class="alert alert-orange" style="margin-bottom:0">
+          <strong>Importante:</strong> No compartas contraseñas aquí. Para accesos sensibles (CRM, Meta Ads, dominios) usamos un enlace seguro que te enviaremos por separado. Aquí solo necesitamos los datos de configuración.
+        </div>
+        <div class="sep-label">Meta Ads</div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">ID de Business Manager de Meta</div>
+            <div class="f-hint">Lo encuentras en business.facebook.com → Ajustes → Info del negocio</div>
+            <input type="text" id="f_bm_id" placeholder="ej: 1234567890">
+          </div>
+          <div class="field">
+            <div class="f-label">¿Ya tienes cuenta publicitaria activa?</div>
+            <select id="f_has_adacc">
+              <option value="">Seleccionar</option>
+              <option>Sí, tengo cuenta activa</option>
+              <option>No, necesito crearla</option>
+              <option>Tenía una pero está restringida</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Tienes píxel de Meta instalado?</div>
+          <div class="radio-group inline">
+            <label class="radio-opt" onclick="selectRadio(this,'px_yes')"><input type="radio" name="pixel"><div class="ro-circle"></div><span class="ro-label">Sí, está instalado</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'px_no')"><input type="radio" name="pixel"><div class="ro-circle"></div><span class="ro-label">No</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'px_unk')"><input type="radio" name="pixel"><div class="ro-circle"></div><span class="ro-label">No sé</span></label>
+          </div>
+        </div>
+        <div class="sep-label">Dominio y web</div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Proveedor de dominio</div>
+            <div class="f-hint">Donde compraste y gestionas tu dominio</div>
+            <select id="f_domain_provider">
+              <option value="">Seleccionar</option>
+              <option>GoDaddy</option>
+              <option>Namecheap</option>
+              <option>Cloudflare</option>
+              <option>IONOS</option>
+              <option>OVH</option>
+              <option>Google Domains</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="f-label">Proveedor de hosting web</div>
+            <select id="f_hosting">
+              <option value="">Seleccionar</option>
+              <option>WordPress + hosting</option>
+              <option>Webflow</option>
+              <option>Squarespace</option>
+              <option>Wix</option>
+              <option>Shopify</option>
+              <option>No tengo web</option>
+              <option>Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="sep-label">WhatsApp Business</div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">¿Tienes WhatsApp Business API?</div>
+            <select id="f_wa_api">
+              <option value="">Seleccionar</option>
+              <option>Sí, ya tengo API configurada</option>
+              <option>Solo WhatsApp Business app (no API)</option>
+              <option>Solo WhatsApp personal</option>
+              <option>No uso WhatsApp</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="f-label">Número de WhatsApp Business</div>
+            <div class="f-hint">El número asociado a la cuenta de empresa</div>
+            <input type="tel" id="f_wa_num" placeholder="+34 600 000 000">
+          </div>
+        </div>
+        <div class="sep-label">Email</div>
+        <div class="field-group">
+          <div class="field">
+            <div class="f-label">Proveedor de email corporativo</div>
+            <select id="f_email_provider">
+              <option value="">Seleccionar</option>
+              <option>Google Workspace (Gmail)</option>
+              <option>Microsoft 365 (Outlook)</option>
+              <option>Otro</option>
+              <option>No tengo email corporativo</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="f-label">¿Tienes DKIM/SPF/DMARC configurado?</div>
+            <select id="f_dkim">
+              <option value="">No sé qué es esto</option>
+              <option>Sí, está configurado</option>
+              <option>No, necesito ayuda</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Algo más que debamos saber para la configuración técnica?</div>
+          <textarea id="f_tech_notes" placeholder="Si tienes integraciones específicas, APIs activas, restricciones técnicas, o cualquier cosa relevante..." style="min-height:70px"></textarea>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep(6)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Atrás</button>
+        <button class="btn-next" onclick="nextStep(6)">Siguiente <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ PASO 7: CONTEXTO FINAL ═══ -->
+    <div class="step" id="step7">
+      <div class="step-header">
+        <div class="step-eyebrow"><span class="step-num">07 / 07</span><span class="step-cat">Contexto estratégico</span></div>
+        <div class="step-title">Lo que<br><em>falta decir.</em></div>
+        <p class="step-desc">Las preguntas que no caben en una categoría. Esto lo lee Laurent antes de la llamada de kick-off.</p>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <div class="f-label">Describe tu historia — ¿cómo llegaste hasta aquí? <span>*</span></div>
+          <div class="f-hint">Tu trayectoria, los momentos clave, por qué haces lo que haces</div>
+          <textarea id="f_story" placeholder="Empecé en... Después de X años... Lo que cambió fue... Hoy trabajo con..."></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Qué resultados concretos han obtenido tus clientes?</div>
+          <div class="f-hint">Casos reales, números específicos si los tienes — esto alimenta el copy de la carta de ventas</div>
+          <textarea id="f_results" placeholder="Cliente A: pasó de X a Y en Z tiempo\nCliente B: cerró N contratos nuevos en M semanas\nCliente C: ..."></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Tienes testimonios o casos de éxito documentados?</div>
+          <div class="radio-group inline">
+            <label class="radio-opt" onclick="selectRadio(this,'test_video')"><input type="radio" name="testimonials"><div class="ro-circle"></div><span class="ro-label">Sí, vídeos</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'test_text')"><input type="radio" name="testimonials"><div class="ro-circle"></div><span class="ro-label">Sí, escritos</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'test_both')"><input type="radio" name="testimonials"><div class="ro-circle"></div><span class="ro-label">Ambos</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'test_none')"><input type="radio" name="testimonials"><div class="ro-circle"></div><span class="ro-label">No todavía</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Hay algo que hayas intentado antes y NO haya funcionado?</div>
+          <div class="f-hint">Estrategias, agencias, herramientas... esto nos ayuda a no repetir errores</div>
+          <textarea id="f_failed" placeholder="Ya probamos X y no funcionó porque...\nContratamos a una agencia que..." style="min-height:70px"></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Cuál es TU indicador de éxito para este proyecto? <span>*</span></div>
+          <div class="f-hint">¿Cómo sabrás en 90 días que esto ha valido la pena?</div>
+          <textarea id="f_success" placeholder="Para mí el éxito es... cuando vea que... lo que cambiaría en mi negocio sería..." style="min-height:70px"></textarea>
+        </div>
+        <div class="field">
+          <div class="f-label">Nivel de urgencia — ¿cuándo necesitas ver resultados?</div>
+          <div class="radio-group inline">
+            <label class="radio-opt" onclick="selectRadio(this,'urg_now')"><input type="radio" name="urgency"><div class="ro-circle"></div><span class="ro-label">Ahora — situación crítica</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'urg_30')"><input type="radio" name="urgency"><div class="ro-circle"></div><span class="ro-label">En 30 días</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'urg_90')"><input type="radio" name="urgency"><div class="ro-circle"></div><span class="ro-label">En 3 meses</span></label>
+            <label class="radio-opt" onclick="selectRadio(this,'urg_calm')"><input type="radio" name="urgency"><div class="ro-circle"></div><span class="ro-label">Sin presión — vamos a hacerlo bien</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <div class="f-label">¿Algo más que quieras que sepamos antes de empezar?</div>
+          <textarea id="f_extra" placeholder="Cualquier contexto adicional, restricciones, situaciones especiales o simplemente lo que sientes que es importante que entendamos..." style="min-height:70px"></textarea>
+        </div>
+        <div class="alert alert-green">
+          <strong>Ya casi has terminado.</strong> Al enviar este formulario, el equipo APEX recibirá toda la información y comenzaremos a configurar tu infraestructura. Recibirás un email de confirmación con la fecha de tu llamada de kick-off (normalmente en 48h hábiles).
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep(7)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Atrás</button>
+        <button class="btn-next final" onclick="submitForm()">Enviar onboarding <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>
+      </div>
+    </div>
+
+  </div><!-- /form-container -->
+
+  <!-- SUCCESS -->
+  <div class="success" id="successScreen">
+    <div class="s-ico"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="s-title">TODO<br><em>RECIBIDO.</em></div>
+    <p class="s-text">Hemos recibido toda la información. <strong>El equipo APEX ya tiene lo que necesita.</strong> En las próximas 48 horas hábiles recibirás la confirmación de tu llamada de kick-off.</p>
+    <div class="s-steps">
+      <div class="s-step"><div class="ss-num">01</div><div class="ss-text"><strong>Ahora mismo</strong> — Alex empieza la configuración técnica del sistema con tus datos</div></div>
+      <div class="s-step"><div class="ss-num">02</div><div class="ss-text"><strong>En 24h</strong> — Jordi revisa el brief de captación y empieza la arquitectura del funnel</div></div>
+      <div class="s-step"><div class="ss-num">03</div><div class="ss-text"><strong>En 48h hábiles</strong> — Laurent te contacta para fijar la sesión de kick-off estratégico</div></div>
+      <div class="s-step"><div class="ss-num">04</div><div class="ss-text"><strong>Día 7</strong> — Sistema activo y primeros leads entrando en el CRM</div></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const TOTAL_STEPS = 7;
+let currentStep = 0;
+
+function startForm() {
+  document.getElementById('introScreen').style.display = 'none';
+  document.getElementById('formContainer').style.display = 'block';
+  showStep(1);
+}
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('step'+n);
+  if(el) el.classList.add('active');
+  currentStep = n;
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextStep(from) {
+  if(from < TOTAL_STEPS) showStep(from + 1);
+}
+function prevStep(from) {
+  if(from > 1) showStep(from - 1);
+}
+
+function updateProgress() {
+  const pct = (currentStep / TOTAL_STEPS) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  const si = document.getElementById('stepIndicator');
+  si.innerHTML = '';
+  for(let i = 1; i <= TOTAL_STEPS; i++) {
+    const d = document.createElement('div');
+    d.className = 'nsi' + (i < currentStep ? ' done' : i === currentStep ? ' active' : '');
+    si.appendChild(d);
+  }
+}
+
+function selectRadio(el, val) {
+  const name = el.querySelector('input').name;
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+    r.closest('.radio-opt').classList.remove('selected');
+  });
+  el.classList.add('selected');
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('selected');
+}
+
+function submitForm() {
+  // Gather all data
+  document.getElementById('formContainer').style.display = 'none';
+  document.getElementById('successScreen').classList.add('active');
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('stepIndicator').innerHTML = '';
+  for(let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('div');
+    d.className = 'nsi done';
+    document.getElementById('stepIndicator').appendChild(d);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Initialize
+updateProgress();
+</script>
+</body>
+</html>
